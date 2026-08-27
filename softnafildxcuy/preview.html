@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h1>--// FLING STYLE V3
+--// LocalScript -> StarterPlayer > StarterPlayerScripts
+--// Для власної гри в Roblox Studio
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local LP = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+--------------------------------------------------
+-- SETTINGS
+--------------------------------------------------
+
+local Settings = {
+	ESP = false,
+	Aimbot = false,
+	Fly = false,
+	Speed = false,
+	InfiniteJump = false,
+	ThirdPerson = false,
+	Noclip = false,
+	Tracers = false,
+	NightLight = false,
+
+	ESPColor = Color3.fromRGB(255,60,60),
+
+	WalkSpeed = 80,
+	FlySpeed = 60,
+}
+
+local ESPObjects = {}
+local Connections = {}
+
+--------------------------------------------------
+-- GUI - V4 UI
+--------------------------------------------------
+
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "FlingStyleV4"
+GUI.ResetOnSpawn = false
+GUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+GUI.Parent = LP:WaitForChild("PlayerGui")
+
+--------------------------------------------------
+-- MAIN
+--------------------------------------------------
+
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0,430,0,330)
+Main.Position = UDim2.new(0,40,0,150)
+Main.BackgroundColor3 = Color3.fromRGB(15,15,18)
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Parent = GUI
+
+Instance.new("UICorner",Main).CornerRadius = UDim.new(0,14)
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(55,55,65)
+MainStroke.Thickness = 1
+MainStroke.Transparency = 0.2
+MainStroke.Parent = Main
+
+--------------------------------------------------
+-- TOP BAR
+--------------------------------------------------
+
+local Top = Instance.new("Frame")
+Top.Name = "Top"
+Top.Size = UDim2.new(1,0,0,46)
+Top.BackgroundColor3 = Color3.fromRGB(24,24,29)
+Top.BorderSizePixel = 0
+Top.Parent = Main
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0,14)
+TopCorner.Parent = Top
+
+local TopLine = Instance.new("Frame")
+TopLine.Size = UDim2.new(1,0,0,1)
+TopLine.Position = UDim2.new(0,0,1,-1)
+TopLine.BackgroundColor3 = Color3.fromRGB(55,55,65)
+TopLine.BorderSizePixel = 0
+TopLine.Parent = Top
+
+--------------------------------------------------
+-- TITLE
+--------------------------------------------------
+
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Size = UDim2.new(1,-60,1,0)
+Title.Position = UDim2.new(0,14,0,0)
+Title.BackgroundTransparency = 1
+Title.Text = "FLING STYLE"
+Title.TextColor3 = Color3.fromRGB(245,245,250)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 17
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Top
+
+local Version = Instance.new("TextLabel")
+Version.Size = UDim2.new(0,35,1,0)
+Version.Position = UDim2.new(0,118,0,0)
+Version.BackgroundTransparency = 1
+Version.Text = "V4"
+Version.TextColor3 = Color3.fromRGB(130,130,145)
+Version.Font = Enum.Font.GothamBold
+Version.TextSize = 11
+Version.TextXAlignment = Enum.TextXAlignment.Left
+Version.Parent = Top
+
+--------------------------------------------------
+-- CLOSE BUTTON
+--------------------------------------------------
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Name = "CloseButton"
+CloseButton.Size = UDim2.new(0,34,0,34)
+CloseButton.Position = UDim2.new(1,-39,0,6)
+CloseButton.BackgroundColor3 = Color3.fromRGB(45,45,52)
+CloseButton.BorderSizePixel = 0
+CloseButton.Text = "×"
+CloseButton.TextColor3 = Color3.fromRGB(235,235,240)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.TextSize = 21
+CloseButton.AutoButtonColor = false
+CloseButton.Parent = Top
+
+Instance.new("UICorner",CloseButton).CornerRadius = UDim.new(0,9)
+
+CloseButton.MouseEnter:Connect(function()
+	CloseButton.BackgroundColor3 = Color3.fromRGB(190,55,55)
+end)
+
+CloseButton.MouseLeave:Connect(function()
+	CloseButton.BackgroundColor3 = Color3.fromRGB(45,45,52)
+end)
+
+CloseButton.MouseButton1Click:Connect(function()
+	GUI:Destroy()
+end)
+
+--------------------------------------------------
+-- SIDEBAR
+--------------------------------------------------
+
+local Sidebar = Instance.new("Frame")
+Sidebar.Name = "Sidebar"
+Sidebar.Size = UDim2.new(0,112,1,-46)
+Sidebar.Position = UDim2.new(0,0,0,46)
+Sidebar.BackgroundColor3 = Color3.fromRGB(19,19,23)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = Main
+
+--------------------------------------------------
+-- SIDEBAR PADDING
+--------------------------------------------------
+
+local SidePadding = Instance.new("UIPadding")
+SidePadding.PaddingTop = UDim.new(0,10)
+SidePadding.PaddingLeft = UDim.new(0,6)
+SidePadding.PaddingRight = UDim.new(0,6)
+SidePadding.Parent = Sidebar
+
+local SideLayout = Instance.new("UIListLayout")
+SideLayout.Padding = UDim.new(0,7)
+SideLayout.SortOrder = Enum.SortOrder.LayoutOrder
+SideLayout.Parent = Sidebar
+
+--------------------------------------------------
+-- TAB
+--------------------------------------------------
+
+local TabButtons = {}
+
+local function Tab(text)
+
+	local Button = Instance.new("TextButton")
+
+	Button.Size = UDim2.new(1,0,0,43)
+
+	Button.BackgroundColor3 = Color3.fromRGB(29,29,35)
+	Button.BorderSizePixel = 0
+
+	Button.Text = text
+	Button.TextColor3 = Color3.fromRGB(180,180,190)
+
+	Button.Font = Enum.Font.GothamBold
+	Button.TextSize = 11
+
+	Button.AutoButtonColor = false
+
+	Button.Parent = Sidebar
+
+	Instance.new("UICorner",Button).CornerRadius = UDim.new(0,9)
+
+	local Stroke = Instance.new("UIStroke")
+	Stroke.Color = Color3.fromRGB(45,45,53)
+	Stroke.Thickness = 1
+	Stroke.Transparency = 0.5
+	Stroke.Parent = Button
+
+	table.insert(TabButtons,Button)
+
+	Button.MouseEnter:Connect(function()
+		if Button:GetAttribute("Active") ~= true then
+			Button.BackgroundColor3 = Color3.fromRGB(36,36,43)
+			Button.TextColor3 = Color3.fromRGB(225,225,230)
+		end
+	end)
+
+	Button.MouseLeave:Connect(function()
+		if Button:GetAttribute("Active") ~= true then
+			Button.BackgroundColor3 = Color3.fromRGB(29,29,35)
+			Button.TextColor3 = Color3.fromRGB(180,180,190)
+		end
+	end)
+
+	return Button
+end
+
+local CombatTab = Tab("⚔  Combat")
+local MovementTab = Tab("⚡  Movement")
+local VisualTab = Tab("👁  Visuals")
+local ProtectionTab = Tab("🛡  Protection")
+local TargetTab = Tab("🎯  Target")
+
+--------------------------------------------------
+-- ACTIVE TAB
+--------------------------------------------------
+
+local function SetActiveTab(Selected)
+
+	for _,Button in ipairs(TabButtons) do
+
+		Button:SetAttribute("Active",Button == Selected)
+
+		if Button == Selected then
+
+			Button.BackgroundColor3 = Color3.fromRGB(55,55,70)
+			Button.TextColor3 = Color3.fromRGB(255,255,255)
+
+		else
+
+			Button.BackgroundColor3 = Color3.fromRGB(29,29,35)
+			Button.TextColor3 = Color3.fromRGB(180,180,190)
+
+		end
+
+	end
+
+end
+
+SetActiveTab(CombatTab)
+
+--------------------------------------------------
+-- PAGES
+--------------------------------------------------
+
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1,-125,1,-52)
+Content.Position = UDim2.new(0,120,0,47)
+Content.BackgroundTransparency = 1
+Content.Parent = Main
+
+local function Page()
+
+	local P = Instance.new("Frame")
+
+	P.Size = UDim2.new(1,0,1,0)
+	P.BackgroundTransparency = 1
+	P.Visible = false
+	P.Parent = Content
+
+	return P
+end
+
+local CombatPage = Page()
+local MovementPage = Page()
+local VisualPage = Page()
+local ProtectionPage = Page()
+local TargetPage = Page()
+
+CombatPage.Visible = true
+
+local function ShowPage(Page,TabButton)
+
+	CombatPage.Visible = false
+	MovementPage.Visible = false
+	VisualPage.Visible = false
+	ProtectionPage.Visible = false
+	TargetPage.Visible = false
+
+	Page.Visible = true
+	SetActiveTab(TabButton)
+
+end
+
+CombatTab.MouseButton1Click:Connect(function()
+	ShowPage(CombatPage)
+end)
+
+MovementTab.MouseButton1Click:Connect(function()
+	ShowPage(MovementPage)
+end)
+
+VisualTab.MouseButton1Click:Connect(function()
+	ShowPage(VisualPage)
+end)
+
+ProtectionTab.MouseButton1Click:Connect(function()
+	ShowPage(ProtectionPage)
+end)
+
+TargetTab.MouseButton1Click:Connect(function()
+	ShowPage(TargetPage)
+end)
+
+--------------------------------------------------
+-- BUTTON
+--------------------------------------------------
+
+local function Button(parent,text,y)
+
+	local B = Instance.new("TextButton")
+
+	B.Size = UDim2.new(1,-15,0,40)
+	B.Position = UDim2.new(0,5,0,y)
+
+	B.BackgroundColor3 = Color3.fromRGB(165,55,55)
+	B.BorderSizePixel = 0
+
+	B.Text = text
+	B.TextColor3 = Color3.new(1,1,1)
+
+	B.Font = Enum.Font.GothamBold
+	B.TextSize = 13
+
+	B.Parent = parent
+
+	Instance.new("UICorner",B).CornerRadius = UDim.new(0,8)
+
+	return B
+end
+
+local function StateButton(B,name,state)
+
+	if state then
+		B.Text = name.." : ON"
+		B.BackgroundColor3 = Color3.fromRGB(45,170,80)
+	else
+		B.Text = name.." : OFF"
+		B.BackgroundColor3 = Color3.fromRGB(165,55,55)
+	end
+
+end
+
+--------------------------------------------------
+-- COMBAT
+--------------------------------------------------
+
+local AimButton = Button(
+	CombatPage,
+	"AIMBOT [Q] : OFF",
+	10
+)
+
+--------------------------------------------------
+-- TARGET
+--------------------------------------------------
+
+local TargetBox = Instance.new("TextBox")
+
+TargetBox.Size = UDim2.new(1,-15,0,40)
+TargetBox.Position = UDim2.new(0,5,0,10)
+
+TargetBox.BackgroundColor3 = Color3.fromRGB(35,35,35)
+TargetBox.BorderSizePixel = 0
+
+TargetBox.PlaceholderText = "Введи нік гравця..."
+TargetBox.Text = ""
+
+TargetBox.TextColor3 = Color3.new(1,1,1)
+TargetBox.PlaceholderColor3 = Color3.fromRGB(150,150,150)
+
+TargetBox.Font = Enum.Font.Gotham
+TargetBox.TextSize = 13
+
+TargetBox.ClearTextOnFocus = false
+
+TargetBox.Parent = TargetPage
+
+Instance.new("UICorner",TargetBox).CornerRadius = UDim.new(0,8)
+
+local SelectTargetButton = Button(
+	TargetPage,
+	"🎯 SELECT TARGET",
+	60
+)
+
+local ClearTargetButton = Button(
+	TargetPage,
+	"🗑 CLEAR TARGET",
+	110
+)
+
+--------------------------------------------------
+-- TARGET
+--------------------------------------------------
+
+local TargetBox = Instance.new("TextBox")
+
+TargetBox.Size = UDim2.new(1,-15,0,40)
+TargetBox.Position = UDim2.new(0,5,0,10)
+
+TargetBox.BackgroundColor3 = Color3.fromRGB(35,35,35)
+TargetBox.BorderSizePixel = 0
+
+TargetBox.PlaceholderText = "Введи нік гравця..."
+TargetBox.Text = ""
+
+TargetBox.TextColor3 = Color3.new(1,1,1)
+TargetBox.PlaceholderColor3 = Color3.fromRGB(150,150,150)
+
+TargetBox.Font = Enum.Font.Gotham
+TargetBox.TextSize = 13
+
+TargetBox.ClearTextOnFocus = false
+
+TargetBox.Parent = TargetPage
+
+Instance.new("UICorner",TargetBox).CornerRadius = UDim.new(0,8)
+
+local SelectTargetButton = Button(
+	TargetPage,
+	"🎯 SELECT TARGET",
+	60
+)
+
+local ClearTargetButton = Button(
+	TargetPage,
+	"🗑 CLEAR TARGET",
+	110
+)
+
+--------------------------------------------------
+-- TARGET SYSTEM
+--------------------------------------------------
+
+local TargetPlayer = nil
+local TargetHighlight = nil
+local TargetBillboard = nil
+
+local function RemoveTarget()
+
+	if TargetHighlight then
+		TargetHighlight:Destroy()
+		TargetHighlight = nil
+	end
+
+	if TargetBillboard then
+	TargetBillboard:Destroy()
+	TargetBillboard = nil
+end
+
+	TargetPlayer = nil
+end
+
+local function FindTarget()
+
+	local Search = TargetBox.Text:lower():gsub("%s+", "")
+
+	if Search == "" then
+		return
+	end
+
+	for _, Player in ipairs(Players:GetPlayers()) do
+
+		if Player ~= LP then
+
+			local PlayerName = Player.Name:lower()
+			local DisplayName = Player.DisplayName:lower()
+
+			if string.find(PlayerName, Search, 1, true)
+				or string.find(DisplayName, Search, 1, true) then
+
+				RemoveTarget()
+
+				TargetPlayer = Player
+
+				local Character = Player.Character
+
+				if Character then
+
+					TargetHighlight = Instance.new("Highlight")
+					TargetHighlight.Name = "TargetHighlight"
+					TargetHighlight.Adornee = Character
+
+					TargetHighlight.FillColor =
+						Color3.fromRGB(60,120,255)
+
+					TargetHighlight.OutlineColor =
+						Color3.fromRGB(100,160,255)
+
+					TargetHighlight.FillTransparency = 0.45
+					TargetHighlight.OutlineTransparency = 0
+
+					TargetHighlight.DepthMode =
+						Enum.HighlightDepthMode.AlwaysOnTop
+
+					TargetHighlight.Parent = Character
+
+					TargetBillboard = Instance.new("BillboardGui")
+TargetBillboard.Name = "TargetName"
+TargetBillboard.Adornee = Character:FindFirstChild("Head")
+TargetBillboard.Size = UDim2.new(0,200,0,35)
+TargetBillboard.StudsOffset = Vector3.new(0,4,0)
+TargetBillboard.AlwaysOnTop = true
+TargetBillboard.Parent = Character
+
+local TargetLabel = Instance.new("TextLabel")
+TargetLabel.Size = UDim2.new(1,0,1,0)
+TargetLabel.BackgroundTransparency = 1
+TargetLabel.Text = Player.Name
+TargetLabel.TextColor3 = Color3.fromRGB(80,140,255)
+TargetLabel.TextStrokeTransparency = 0
+TargetLabel.Font = Enum.Font.GothamBold
+TargetLabel.TextSize = 15
+TargetLabel.Parent = TargetBillboard
+
+				end
+
+				return
+			end
+		end
+	end
+end
+
+SelectTargetButton.MouseButton1Click:Connect(FindTarget)
+ClearTargetButton.MouseButton1Click:Connect(RemoveTarget)
+
+--------------------------------------------------
+-- MOVEMENT
+--------------------------------------------------
+
+local FlyButton = Button(
+	MovementPage,
+	"FLY [F] : OFF",
+	10
+)
+
+local SpeedButton = Button(
+	MovementPage,
+	"SPEED [N] : OFF",
+	60
+)
+
+local JumpButton = Button(
+	MovementPage,
+	"INFINITE JUMP [M] : OFF",
+	110
+)
+
+local CameraButton = Button(
+	MovementPage,
+	"THIRD PERSON [H] : OFF",
+	160
+)
+
+local NoclipButton = Button(
+	MovementPage,
+	"NOCLIP [Y] : OFF",
+	210
+)
+
+local TeleportButton = Button(
+	MovementPage,
+	"TELEPORT [G]",
+	260
+)
+
+local NightLightButton = Button(
+	VisualPage,
+	"🌙 NIGHT LIGHT : OFF",
+	110
+)
+
+--------------------------------------------------
+-- VISUALS
+--------------------------------------------------
+
+local ESPButton = Button(
+	VisualPage,
+	"ESP : OFF",
+	10
+)
+
+local TracerButton = Button(
+	VisualPage,
+	"TRACERS : OFF",
+	60
+)
+
+--------------------------------------------------
+-- COLOR BUTTONS
+--------------------------------------------------
+
+local ColorTitle = Instance.new("TextLabel")
+ColorTitle.Size = UDim2.new(1,0,0,25)
+ColorTitle.Position = UDim2.new(0,0,0,110)
+ColorTitle.BackgroundTransparency = 1
+ColorTitle.Text = "ESP COLOR"
+ColorTitle.TextColor3 = Color3.new(1,1,1)
+ColorTitle.Font = Enum.Font.GothamBold
+ColorTitle.TextSize = 13
+ColorTitle.Parent = VisualPage
+
+local ColorContainer = Instance.new("Frame")
+ColorContainer.Size = UDim2.new(1,-10,0,70)
+ColorContainer.Position = UDim2.new(0,5,0,140)
+ColorContainer.BackgroundTransparency = 1
+ColorContainer.Parent = VisualPage
+
+local ColorLayout = Instance.new("UIGridLayout")
+ColorLayout.CellSize = UDim2.new(0,82,0,30)
+ColorLayout.CellPadding = UDim2.new(0,5,0,5)
+ColorLayout.FillDirection = Enum.FillDirection.Horizontal
+ColorLayout.FillDirectionMaxCells = 3
+ColorLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+ColorLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+ColorLayout.SortOrder = Enum.SortOrder.LayoutOrder
+ColorLayout.Parent = ColorContainer
+
+local Colors = {
+	{"RED",Color3.fromRGB(255,60,60)},
+	{"GREEN",Color3.fromRGB(60,255,100)},
+	{"BLUE",Color3.fromRGB(60,120,255)},
+	{"PURPLE",Color3.fromRGB(190,70,255)},
+	{"YELLOW",Color3.fromRGB(255,220,60)}
+}
+
+for i,v in ipairs(Colors) do
+
+	local B = Instance.new("TextButton")
+
+	B.LayoutOrder = i
+
+	B.BackgroundColor3 = v[2]
+	B.BorderSizePixel = 0
+
+	B.Text = v[1]
+	B.TextColor3 = Color3.new(1,1,1)
+	B.Font = Enum.Font.GothamBold
+	B.TextSize = 10
+
+	B.Parent = ColorContainer
+
+	Instance.new("UICorner",B).CornerRadius = UDim.new(0,7)
+
+	B.MouseButton1Click:Connect(function()
+
+		Settings.ESPColor = v[2]
+
+		for player,data in pairs(ESPObjects) do
+
+			if data.Highlight and data.Highlight.Parent then
+				data.Highlight.FillColor = Settings.ESPColor
+				data.Highlight.OutlineColor = Settings.ESPColor
+			end
+
+			if data.Label and data.Label.Parent then
+				data.Label.TextColor3 = Settings.ESPColor
+			end
+
+			if data.Tracer and data.Tracer.Parent then
+				data.Tracer.Color =
+					ColorSequence.new(Settings.ESPColor)
+			end
+
+		end
+
+	end)
+
+end
+
+--------------------------------------------------
+-- PROTECTION PAGE
+--------------------------------------------------
+
+local ProtectionTitle = Instance.new("TextLabel")
+ProtectionTitle.Size = UDim2.new(1,-10,0,30)
+ProtectionTitle.Position = UDim2.new(0,5,0,10)
+ProtectionTitle.BackgroundTransparency = 1
+ProtectionTitle.Text = "PROTECTION"
+ProtectionTitle.TextColor3 = Color3.new(1,1,1)
+ProtectionTitle.Font = Enum.Font.GothamBold
+ProtectionTitle.TextSize = 16
+ProtectionTitle.TextXAlignment = Enum.TextXAlignment.Left
+ProtectionTitle.Parent = ProtectionPage
+
+local ProtectionInfo = Instance.new("TextLabel")
+ProtectionInfo.Size = UDim2.new(1,-10,0,150)
+ProtectionInfo.Position = UDim2.new(0,5,0,45)
+ProtectionInfo.BackgroundTransparency = 1
+ProtectionInfo.Text =
+	"PROTECTION ACTIVE\n\n" ..
+	"• ESP cleanup\n" ..
+	"• Duplicate ESP protection\n" ..
+	"• Broken ESP recovery\n" ..
+	"• Character respawn cleanup"
+ProtectionInfo.TextColor3 = Color3.fromRGB(220,220,220)
+ProtectionInfo.Font = Enum.Font.Gotham
+ProtectionInfo.TextSize = 13
+ProtectionInfo.TextXAlignment = Enum.TextXAlignment.Left
+ProtectionInfo.TextYAlignment = Enum.TextYAlignment.Top
+ProtectionInfo.Parent = ProtectionPage
+
+--------------------------------------------------
+-- ESP
+--------------------------------------------------
+
+local function RemoveESP(Player)
+
+	local Data = ESPObjects[Player]
+
+	if not Data then
+		return
+	end
+
+	if Data.Highlight then
+		Data.Highlight:Destroy()
+	end
+
+	if Data.Billboard then
+		Data.Billboard:Destroy()
+	end
+
+	if Data.Tracer then
+		Data.Tracer:Destroy()
+	end
+
+	if Data.TracerAttachment then
+		Data.TracerAttachment:Destroy()
+	end
+
+	ESPObjects[Player] = nil
+
+end
+
+local function CreateESP(Player)
+
+	if Player == LP then
+		return
+	end
+
+	local Character = Player.Character
+
+	if not Character then
+		return
+	end
+
+	local Head = Character:FindFirstChild("Head")
+	local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+	local Root = Character:FindFirstChild("HumanoidRootPart")
+
+	if not Head or not Humanoid or not Root then
+		return
+	end
+
+	RemoveESP(Player)
+
+	--------------------------------------------------
+	-- HIGHLIGHT
+	--------------------------------------------------
+
+	local Highlight = Instance.new("Highlight")
+
+	Highlight.Name = "PlayerESP"
+	Highlight.Adornee = Character
+
+	Highlight.FillColor = Settings.ESPColor
+	Highlight.OutlineColor = Settings.ESPColor
+
+	Highlight.FillTransparency = 0.45
+	Highlight.OutlineTransparency = 0
+
+	Highlight.DepthMode =
+		Enum.HighlightDepthMode.AlwaysOnTop
+
+	Highlight.Parent = Character
+
+	--------------------------------------------------
+	-- BILLBOARD
+	--------------------------------------------------
+
+	local Billboard = Instance.new("BillboardGui")
+
+	Billboard.Name = "PlayerInfo"
+	Billboard.Adornee = Head
+
+	Billboard.Size = UDim2.new(0,200,0,65)
+	Billboard.StudsOffset = Vector3.new(0,3,0)
+
+	Billboard.AlwaysOnTop = true
+	Billboard.Parent = Character
+
+	local Label = Instance.new("TextLabel")
+
+	Label.Size = UDim2.new(1,0,1,0)
+
+	Label.BackgroundTransparency = 1
+
+	Label.TextColor3 = Settings.ESPColor
+	Label.TextStrokeTransparency = 0
+
+	Label.Font = Enum.Font.GothamBold
+	Label.TextScaled = false
+	Label.TextSize = 13
+
+	Label.Parent = Billboard
+
+--------------------------------------------------
+-- TRACER
+--------------------------------------------------
+
+local Tracer
+
+if Settings.Tracers then
+
+	Tracer = Instance.new("Beam")
+	Tracer.Name = "Tracer"
+
+	Tracer.FaceCamera = true
+
+	-- тонкий акуратний tracer
+	Tracer.Width0 = 0.045
+	Tracer.Width1 = 0.045
+
+	Tracer.Transparency = NumberSequence.new(0.05)
+
+	Tracer.Color = ColorSequence.new(Settings.ESPColor)
+
+	local Attachment0 = Instance.new("Attachment")
+	Attachment0.Parent = Root
+
+	local Attachment1 = Instance.new("Attachment")
+	Attachment1.Parent = workspace.Terrain
+
+	Tracer.Attachment0 = Attachment0
+	Tracer.Attachment1 = Attachment1
+
+	Tracer.Parent = Root
+
+	ESPObjects[Player] = {
+		Highlight = Highlight,
+		Billboard = Billboard,
+		Label = Label,
+		Tracer = Tracer,
+		TracerAttachment = Attachment1,
+		TracerStart = Attachment0
+	}
+
+else
+
+	ESPObjects[Player] = {
+		Highlight = Highlight,
+		Billboard = Billboard,
+		Label = Label
+	}
+
+end
+
+	--------------------------------------------------
+	-- UPDATE INFO
+	--------------------------------------------------
+
+	task.spawn(function()
+
+		while ESPObjects[Player]
+			and Player.Character == Character
+			and Character.Parent do
+
+			local Distance = 0
+
+			local MyCharacter = LP.Character
+			local MyRoot =
+				MyCharacter and
+				MyCharacter:FindFirstChild("HumanoidRootPart")
+
+			if MyRoot then
+				Distance =
+					math.floor(
+						(Root.Position-MyRoot.Position).Magnitude
+					)
+			end
+
+			if Label and Label.Parent then
+
+				Label.Text =
+					Player.DisplayName..
+					"\nHP: "..math.floor(Humanoid.Health)..
+					"/"..math.floor(Humanoid.MaxHealth)..
+					"\n"..Distance.." studs"
+
+			end
+
+			if ESPObjects[Player]
+				and ESPObjects[Player].TracerAttachment then
+
+				ESPObjects[Player].TracerAttachment.WorldPosition =
+					Camera.CFrame.Position +
+					Camera.CFrame.LookVector*2
+
+			end
+
+			task.wait(0.15)
+
+		end
+
+	end)
+
+end
+
+--------------------------------------------------
+-- SMOOTH TRACER UPDATE
+--------------------------------------------------
+
+RunService.RenderStepped:Connect(function()
+
+	if not Settings.Tracers then
+		return
+	end
+
+	for Player,Data in pairs(ESPObjects) do
+
+		if Data.TracerAttachment
+			and Data.TracerAttachment.Parent then
+
+			Data.TracerAttachment.WorldPosition =
+				Camera.CFrame.Position +
+				Camera.CFrame.LookVector * 2
+
+		end
+
+	end
+
+end)
+
+local function ToggleESP()
+
+	Settings.ESP = not Settings.ESP
+
+	StateButton(
+		ESPButton,
+		"ESP",
+		Settings.ESP
+	)
+
+	if Settings.ESP then
+
+		for _,Player in ipairs(Players:GetPlayers()) do
+			CreateESP(Player)
+		end
+
+	else
+
+		for Player,_ in pairs(ESPObjects) do
+			RemoveESP(Player)
+		end
+
+	end
+
+end
+
+ESPButton.MouseButton1Click:Connect(ToggleESP)
+
+--------------------------------------------------
+-- TRACERS
+--------------------------------------------------
+
+local function ToggleTracers()
+
+	Settings.Tracers = not Settings.Tracers
+
+	StateButton(
+		TracerButton,
+		"TRACERS",
+		Settings.Tracers
+	)
+
+	if Settings.ESP then
+
+		for _,Player in ipairs(Players:GetPlayers()) do
+			CreateESP(Player)
+		end
+
+	end
+
+end
+
+TracerButton.MouseButton1Click:Connect(ToggleTracers)
+
+--------------------------------------------------
+-- AIMBOT
+--------------------------------------------------
+
+local function GetClosest()
+
+	local Closest = nil
+	local Shortest = math.huge
+
+	local MousePosition = UIS:GetMouseLocation()
+
+	for _,Player in ipairs(Players:GetPlayers()) do
+
+		if Player ~= LP then
+
+			local Character = Player.Character
+			local Head =
+				Character and
+				Character:FindFirstChild("Head")
+
+			local Humanoid =
+				Character and
+				Character:FindFirstChildOfClass("Humanoid")
+
+			if Head and Humanoid and Humanoid.Health > 0 then
+
+				local Position,Visible =
+					Camera:WorldToViewportPoint(
+						Head.Position
+					)
+
+				if Visible then
+
+					local Distance =
+						(
+							Vector2.new(
+								Position.X,
+								Position.Y
+							)
+							-
+							MousePosition
+						).Magnitude
+
+					if Distance < Shortest then
+
+						Shortest = Distance
+						Closest = Head
+
+					end
+
+				end
+
+			end
+
+		end
+
+	end
+
+	return Closest
+
+end
+
+local function ToggleAim()
+
+	Settings.Aimbot = not Settings.Aimbot
+
+	StateButton(
+		AimButton,
+		"AIMBOT [Q]",
+		Settings.Aimbot
+	)
+
+end
+
+AimButton.MouseButton1Click:Connect(ToggleAim)
+
+RunService.RenderStepped:Connect(function()
+
+	if Settings.Aimbot then
+
+		local Target = GetClosest()
+
+		if Target then
+
+			Camera.CFrame =
+				CFrame.lookAt(
+					Camera.CFrame.Position,
+					Target.Position
+				)
+
+		end
+
+	end
+
+end)
+
+--------------------------------------------------
+-- SPEED
+--------------------------------------------------
+
+local function ApplySpeed()
+
+	local Character = LP.Character
+
+	local Humanoid =
+		Character and
+		Character:FindFirstChildOfClass("Humanoid")
+
+	if Humanoid then
+
+		if Settings.Speed then
+			Humanoid.WalkSpeed = Settings.WalkSpeed
+		else
+			Humanoid.WalkSpeed = 16
+		end
+
+	end
+
+end
+
+local function ToggleSpeed()
+
+	Settings.Speed = not Settings.Speed
+
+	StateButton(
+		SpeedButton,
+		"SPEED [N]",
+		Settings.Speed
+	)
+
+	ApplySpeed()
+
+end
+
+SpeedButton.MouseButton1Click:Connect(ToggleSpeed)
+
+--------------------------------------------------
+-- INFINITE JUMP
+--------------------------------------------------
+
+local function ToggleJump()
+
+	Settings.InfiniteJump =
+		not Settings.InfiniteJump
+
+	StateButton(
+		JumpButton,
+		"INFINITE JUMP [M]",
+		Settings.InfiniteJump
+	)
+
+end
+
+JumpButton.MouseButton1Click:Connect(ToggleJump)
+
+UIS.JumpRequest:Connect(function()
+
+	if Settings.InfiniteJump then
+
+		local Character = LP.Character
+
+		local Humanoid =
+			Character and
+			Character:FindFirstChildOfClass("Humanoid")
+
+		if Humanoid then
+
+			Humanoid:
+				ChangeState(
+					Enum.HumanoidStateType.Jumping
+				)
+
+		end
+
+	end
+
+end)
+
+--------------------------------------------------
+-- THIRD PERSON
+--------------------------------------------------
+
+local function ToggleCamera()
+
+	Settings.ThirdPerson =
+		not Settings.ThirdPerson
+
+	StateButton(
+		CameraButton,
+		"THIRD PERSON [H]",
+		Settings.ThirdPerson
+	)
+
+	if Settings.ThirdPerson then
+
+		LP.CameraMode = Enum.CameraMode.Classic
+		LP.CameraMinZoomDistance = 8
+		LP.CameraMaxZoomDistance = 18
+
+	else
+
+		LP.CameraMode = Enum.CameraMode.Classic
+		LP.CameraMinZoomDistance = 0.5
+		LP.CameraMaxZoomDistance = 0.5
+
+	end
+
+end
+
+CameraButton.MouseButton1Click:Connect(ToggleCamera)
+
+--------------------------------------------------
+-- NOCLIP
+--------------------------------------------------
+
+local function ToggleNoclip()
+
+	Settings.Noclip =
+		not Settings.Noclip
+
+	StateButton(
+		NoclipButton,
+		"NOCLIP [Y]",
+		Settings.Noclip
+	)
+
+end
+
+NoclipButton.MouseButton1Click:Connect(ToggleNoclip)
+
+RunService.Stepped:Connect(function()
+
+	if not Settings.Noclip then
+		return
+	end
+
+	local Character = LP.Character
+
+	if Character then
+
+		for _,Part in ipairs(Character:GetDescendants()) do
+
+			if Part:IsA("BasePart") then
+				Part.CanCollide = false
+			end
+
+		end
+
+	end
+
+end)
+
+--------------------------------------------------
+-- FLY
+--------------------------------------------------
+
+--------------------------------------------------
+-- NIGHT LIGHT
+--------------------------------------------------
+
+local NightLight = nil
+
+local function ToggleNightLight()
+
+	Settings.NightLight = not Settings.NightLight
+
+	StateButton(
+		NightLightButton,
+		"NIGHT LIGHT",
+		Settings.NightLight
+	)
+
+	if Settings.NightLight then
+
+		local Character = LP.Character
+		local Head = Character and Character:FindFirstChild("Head")
+
+		if Head then
+
+			NightLight = Instance.new("PointLight")
+			NightLight.Name = "NightLight"
+			NightLight.Brightness = 2
+			NightLight.Range = 25
+			NightLight.Shadows = false
+			NightLight.Color = Color3.fromRGB(255,255,230)
+			NightLight.Parent = Head
+
+		end
+
+	else
+
+		if NightLight then
+			NightLight:Destroy()
+			NightLight = nil
+		end
+
+	end
+end
+
+NightLightButton.MouseButton1Click:Connect(ToggleNightLight)
+
+local FlyConnection
+local BodyVelocity
+
+local function StopFly()
+
+	Settings.Fly = false
+
+	StateButton(
+		FlyButton,
+		"FLY [F]",
+		false
+	)
+
+	if FlyConnection then
+		FlyConnection:Disconnect()
+		FlyConnection = nil
+	end
+
+	if BodyVelocity then
+		BodyVelocity:Destroy()
+		BodyVelocity = nil
+	end
+
+end
+
+local function StartFly()
+
+	local Character = LP.Character
+
+	local Root =
+		Character and
+		Character:FindFirstChild("HumanoidRootPart")
+
+	if not Root then
+		return
+	end
+
+	Settings.Fly = true
+
+	StateButton(
+		FlyButton,
+		"FLY [F]",
+		true
+	)
+
+	BodyVelocity = Instance.new("BodyVelocity")
+
+	BodyVelocity.MaxForce =
+		Vector3.new(
+			math.huge,
+			math.huge,
+			math.huge
+		)
+
+	BodyVelocity.Velocity = Vector3.zero
+	BodyVelocity.Parent = Root
+
+	FlyConnection =
+		RunService.RenderStepped:Connect(function()
+
+			if not Settings.Fly
+				or not Root.Parent then
+				return
+			end
+
+			local Direction = Vector3.zero
+
+			if UIS:IsKeyDown(Enum.KeyCode.W) then
+				Direction += Camera.CFrame.LookVector
+			end
+
+			if UIS:IsKeyDown(Enum.KeyCode.S) then
+				Direction -= Camera.CFrame.LookVector
+			end
+
+			if UIS:IsKeyDown(Enum.KeyCode.A) then
+				Direction -= Camera.CFrame.RightVector
+			end
+
+			if UIS:IsKeyDown(Enum.KeyCode.D) then
+				Direction += Camera.CFrame.RightVector
+			end
+
+			if UIS:IsKeyDown(Enum.KeyCode.Space) then
+				Direction += Vector3.new(0,1,0)
+			end
+
+			if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then
+				Direction -= Vector3.new(0,1,0)
+			end
+
+			if Direction.Magnitude > 0 then
+
+				Direction =
+					Direction.Unit *
+					Settings.FlySpeed
+
+			end
+
+			BodyVelocity.Velocity = Direction
+
+		end)
+
+end
+
+local function ToggleFly()
+
+	if Settings.Fly then
+		StopFly()
+	else
+		StartFly()
+	end
+
+end
+
+FlyButton.MouseButton1Click:Connect(ToggleFly)
+
+--------------------------------------------------
+-- TELEPORT [G]
+--------------------------------------------------
+
+local Mouse = LP:GetMouse()
+
+local function TeleportToMouse()
+
+	local Character = LP.Character
+	local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+
+	if not Root then
+		return
+	end
+
+	local HitPosition = Mouse.Hit.Position
+
+	Root.CFrame = CFrame.new(
+		HitPosition + Vector3.new(0,3,0)
+	)
+
+end
+
+--------------------------------------------------
+-- KEYBINDS
+--------------------------------------------------
+
+UIS.InputBegan:Connect(function(Input, GameProcessed)
+
+	if not Input then
+		return
+	end
+
+	if GameProcessed then
+		return
+	end
+
+	if Input.KeyCode == Enum.KeyCode.Q then
+		ToggleAim()
+	elseif Input.KeyCode == Enum.KeyCode.F then
+		ToggleFly()
+	elseif Input.KeyCode == Enum.KeyCode.N then
+		ToggleSpeed()
+	elseif Input.KeyCode == Enum.KeyCode.M then
+		ToggleJump()
+	elseif Input.KeyCode == Enum.KeyCode.H then
+		ToggleCamera()
+	elseif Input.KeyCode == Enum.KeyCode.Y then
+		ToggleNoclip()
+	elseif Input.KeyCode == Enum.KeyCode.G then
+		TeleportToMouse()
+	elseif Input.KeyCode == Enum.KeyCode.RightShift then
+		GUI.Enabled = not GUI.Enabled
+	end
+
+end)
+
+--------------------------------------------------
+-- PLAYER SETUP
+--------------------------------------------------
+
+local function SetupPlayer(Player)
+
+	if Player == LP then
+		return
+	end
+
+	Player.CharacterAdded:Connect(function()
+
+		task.wait(1)
+
+		if Settings.ESP then
+			CreateESP(Player)
+		end
+
+	end)
+
+end
+
+for _,Player in ipairs(Players:GetPlayers()) do
+	SetupPlayer(Player)
+end
+
+Players.PlayerAdded:Connect(SetupPlayer)
+
+Players.PlayerRemoving:Connect(function(Player)
+	RemoveESP(Player)
+end)
+
+--------------------------------------------------
+-- LOCAL PLAYER RESPAWN
+--------------------------------------------------
+
+LP.CharacterAdded:Connect(function()
+
+	task.wait(1)
+
+	ApplySpeed()
+
+	if Settings.Fly then
+		StopFly()
+	end
+
+	if Settings.NightLight then
+
+		local Head = LP.Character:FindFirstChild("Head")
+
+		if Head then
+
+			NightLight = Instance.new("PointLight")
+			NightLight.Name = "NightLight"
+			NightLight.Brightness = 2
+			NightLight.Range = 25
+			NightLight.Shadows = false
+			NightLight.Color = Color3.fromRGB(255,255,230)
+			NightLight.Parent = Head
+
+		end
+
+	end
+	
+end)
+
+--------------------------------------------------
+-- PROTECTION
+--------------------------------------------------
+
+local ProtectionEnabled = true
+
+local function CleanupESP()
+
+	for Player,data in pairs(ESPObjects) do
+
+		if not Player
+			or not Player.Parent
+			or not Player.Character then
+
+			RemoveESP(Player)
+
+		end
+
+	end
+
+end
+
+task.spawn(function()
+
+	while ProtectionEnabled do
+
+		task.wait(2)
+
+		CleanupESP()
+
+		if Settings.ESP then
+
+			for Player,data in pairs(ESPObjects) do
+
+				if Player ~= LP
+					and Player.Parent
+					and Player.Character then
+
+					local Character = Player.Character
+
+					if not Character:FindFirstChild("PlayerESP")
+						or not Character:FindFirstChild("PlayerInfo") then
+
+						CreateESP(Player)
+
+					end
+
+				end
+
+			end
+
+		end
+
+	end
+
+end)
+
+--------------------------------------------------
+-- DRAG
+--------------------------------------------------
+
+local Dragging = false
+local DragStart
+local StartPosition
+
+Top.InputBegan:Connect(function(Input)
+
+	if Input.UserInputType ==
+		Enum.UserInputType.MouseButton1 then
+
+		Dragging = true
+
+		DragStart = Input.Position
+		StartPosition = Main.Position
+
+	end
+
+end)
+
+UIS.InputChanged:Connect(function(Input)
+
+	if Dragging and
+		Input.UserInputType ==
+		Enum.UserInputType.MouseMovement then
+
+		local Delta =
+			Input.Position - DragStart
+
+		Main.Position =
+			UDim2.new(
+				StartPosition.X.Scale,
+				StartPosition.X.Offset + Delta.X,
+				StartPosition.Y.Scale,
+				StartPosition.Y.Offset + Delta.Y
+			)
+
+	end
+
+end)
+
+UIS.InputEnded:Connect(function(Input)
+
+	if Input.UserInputType ==
+		Enum.UserInputType.MouseButton1 then
+
+		Dragging = false
+
+	end
+
+end)</h1>
+
+</body>
+</html>
